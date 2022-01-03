@@ -24,8 +24,8 @@ Both these options allow complex expressions, such as the following:
 
 | expression | meaning |
 | ------ | ------ |
-| -k foo -K bar | foo __and__ __not__ bar ("foo" is present but "bar" is not present) |
-| -k 'foo or bar' | foo __or__ bar ("foo" or "bar" is present) |
+| -k foo -K bar | foo __and__ __not__ bar ("foo" is present but "bar" is a keyword) |
+| -k 'foo or bar' | foo __or__ bar ("foo" or "bar" is a keyword) |
 | -k foo -K 'foo and bar' | foo __and__ __not__ (foo __and__ bar) |
 | -k 'foo and not (foo and bar)' | foo __and__ __not__ (foo __and__ bar) |
 | -K 'foo or bar' | __not__ (foo or bar) equivalent to __not__ foo and __not__ bar |

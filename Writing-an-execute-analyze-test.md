@@ -1,5 +1,3 @@
-# Writing an execute/analyze test
-
 An execute/analyze test is one that uses parameters to expand into multiple test instances, followed by a final test instance that analyzes the results.  Naturally, the analyze test only runs after all the parameter tests are finished.  This execute/analyze pattern is useful, for example, in performing a rate of convergence study.
 
 Like a normal parameterized test, the test script itself is used to execute each of the test instances.  The addition of the directive
@@ -10,18 +8,17 @@ signals to the test harness that this is an execute/analyze test and will create
 
 Consider a test file called "converge.vvt"
 ```python
-#!/usr/bin/env python
 #VVT: parameterize : dh = 0.2 0.01 0.005
 #VVT: analyze : converge.py
-from vvtest_util import *
-print "executing", NAME, "parameters", PARAM_DICT
+import vvtest_util as vvt
+print ( "executing "+vvt.NAME+" parameters "+str(vvt.PARAM_DICT) )
 ```
 and the analyze script called "converge.py"
 ```python
 #!/usr/bin/env python
-from vvtest_util import *
-print "analyzing", NAME
-print "dh parameter values =", PARAM_dh
+import vvtest_util as vvt
+print ( "analyzing "+vvt.NAME )
+print ( "dh parameter values = "+str(vvt.PARAM_dh) )
 ```
 When this test is run, we get
 ```
@@ -69,16 +66,16 @@ parameters for dh = ['0.2', '0.01', '0.005']
 Note how the parameter names and values of the "children" tests are provided in PARAM_* variables.  These variables can be used to construct the directory name of the children in order to access the output from their executions.  In this case, you could do the following to construct the directory names:
 ```python
 for dh in PARAM_dh:
-    xdir = '../converge.dh='+dh
-    print 'xdir', xdir
+    xdir = '../converge.dh='+str(dh)
+    print ( 'xdir '+xdir )
     assert os.path.exists( xdir )
 ```
 
 Finally, note that the exit status of the analyze test is no different than any other test.  You can exit diff or raise an Exception, or exit cleanly for a pass.
 
-## Using the test itself for the analyze
+## Using the test script itself for the analyze
 
-In the previous example, we used an external file to be run for the analysis.  You can instead, use the test file itself.  This is done by specifying an option to be given to the script instead of a file name.  For example,
+In the previous example, we used an external file to be run for the analysis.  You can instead, use the test file itself.  This is done by specifying an option to be given to the test script instead of a file name.  For example,
 ```
 #VVT: analyze : --analyze
 ```
@@ -86,44 +83,43 @@ The option name can be anything, except that it must start with a dash.  When th
 
 Our previous example could be modified as follows:
 ```python
-#!/usr/bin/env python
 #VVT: parameterize : dh = 0.2 0.01 0.005
 #VVT: analyze : --analyze
-from vvtest_util import *
+import sys
+import vvtest_util as vvt
 if '--analyze' not in sys.argv:
     # this is a parameter test
-    print "executing", NAME, ": parameters", PARAM_DICT
+    print ( "executing "+vvt.NAME+": parameters "+str(vvt.PARAM_DICT) )
 else:
     # this is the analyze test
-    print "analyzing", NAME
-    print "parameters for dh =", PARAM_dh
-    for dh in PARAM_dh:
-      xdir = '../converge2.dh='+dh
-      print 'xdir', xdir
+    print ( "analyzing "+vvt.NAME )
+    print ( "parameters for dh = "+str(vvt.PARAM_dh) )
+    for dh in vvt.PARAM_dh:
+      xdir = '../converge2.dh='+str(dh)
+      print ( 'xdir '+xdir )
       assert os.path.exists( xdir )
 ```
 Now the parameter tests and the analyze test are contained in the same file.  The arguments are queried to determine whether the "--analyze" option was on the command line.
 
-It won't take much before the processing gets to be a lot of code, so I recommend putting the parameter and analyze tests in their own functions, maybe like this:
+It won't take much before the processing gets to be a lot of code, so it is recommended to put the parameter and analyze tests in their own functions; maybe like this:
 ```python
-#!/usr/bin/env python
-
 #VVT: parameterize : dh = 0.2 0.01 0.005
 #VVT: analyze : --analyze
 
-from vvtest_util import *
+import sys
+import vvtest_util as vvt
 
 def execute():
     # this is a parameter test
-    print "executing", NAME, ": parameters", PARAM_DICT
+    print ( "executing "+vvt.NAME+": parameters "+str(vvt.PARAM_DICT) )
 
 def analyze():
     # this is the analyze test
-    print "analyzing", NAME
-    print "parameters for dh =", PARAM_dh
+    print ( "analyzing "+vvt.NAME )
+    print ( "parameters for dh = "+str(vvt.PARAM_dh) )
     for dh in PARAM_dh:
-      xdir = '../converge2.dh='+dh
-      print 'xdir', xdir
+      xdir = '../converge2.dh='+str(dh)
+      print ( 'xdir '+xdir )
       assert os.path.exists( xdir )
 
 if '--analyze' in sys.argv:
@@ -134,7 +130,7 @@ else:
 
 ## The analyze directive syntax
 
-The analyze directive can be
+The general form of the analyze directive is
 ```
 #VVT: analyze (attribute, ...) : value
 ```

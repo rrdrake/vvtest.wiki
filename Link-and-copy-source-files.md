@@ -1,14 +1,14 @@
 # Linking and copying working files
 
-Since tests are executed out-of-source (in a separate directory than the test file), files that are needed to run the test have to be soft linked or copied from the source directory into the execution directory.  This can be done using the "link" and/or "copy" header specification.
+Since tests are executed out-of-source (in a separate directory than the test source file), files that are needed to run the test have to be soft linked or copied from the source directory into the execution directory.  This can be done using the "link" and/or "copy" header specification.
 
-For example, consider the test file "working.vvt":
+For example, consider the test file `working.vvt`:
 ```python
-#!/usr/bin/env python
 #VVT: link : input.txt helper.py
-os.system( './helper.py input.txt' )
+import subprocess
+subprocess.call( ['./helper.py','input.txt'] )
 ```
-This test needs two files in order to run, "input.txt" and "helper.py".  The "link" specification in the header of the test causes those two files to be linked into the execution directory.  Run this test by executing __vvtest__ then look at the resulting execution directory:
+This test needs two files in order to run, `input.txt` and `helper.py`.  The "link" specification in the header of the test causes those two files to be linked into the execution directory.  Run this test by executing __vvtest__ then look at the resulting execution directory:
 ```
 s968057% ls -l TestResults.Darwin/working
 total 40
@@ -18,7 +18,7 @@ lrwxr-x---  1 rrdrake  SANDIA\Domain Users   35 Jun 24 17:56 input.txt -> /Users
 -rw-r-----  1 rrdrake  SANDIA\Domain Users  726 Jun 24 17:56 vvtest_util.py
 lrwxr-x---  1 rrdrake  SANDIA\Domain Users   37 Jun 24 17:56 working.vvt -> /Users/rrdrake/vvtdoc/ex2/working.vvt
 ```
-Notice the two test files plus the test source script is soft linked.  And the test output:
+Notice the two test files plus the test source script is soft linked.  The test output shows the action of copying/linking the files:
 ```
 s968057% cat TestResults.Darwin/working/execute.log
 Starting test: working
@@ -35,12 +35,12 @@ ln -s /Users/rrdrake/vvtdoc/ex2/helper.py helper.py
 the input file contents
 
 ```
-The link and copy specifications can be repeated and mixed.  For example if "working.txt" was
+The link and copy specifications can be repeated and mixed.  For example if `working.vvt` was
 ```python
-#!/usr/bin/env python
 #VVT: link : helper.py
 #VVT: copy : input.txt
-os.system( './helper.py input.txt' )
+import subprocess
+subprocess.call( ['./helper.py','input.txt'] )
 ```
 Then after running, the execution directory would look like this:
 ```
@@ -52,7 +52,7 @@ lrwxr-x---  1 rrdrake  SANDIA\Domain Users   35 Jun 24 18:22 helper.py -> /Users
 -rw-r-----  1 rrdrake  SANDIA\Domain Users  726 Jun 24 18:22 vvtest_util.py
 lrwxr-x---  1 rrdrake  SANDIA\Domain Users   37 Jun 24 18:22 working.vvt -> /Users/rrdrake/vvtdoc/ex2/working.vvt
 ```
-Notice "input.txt" is not a soft link.
+Notice `input.txt` is not a soft link.
 
 
 # The link/copy header syntax
@@ -78,42 +78,32 @@ Also note that additional attributes can be placed inside the parentheses separa
 
 The strings given for the source files can contain wild cards.  Shell-like expansion is performed, also known as file glob'ing.  This can be done both for linking working files as well as copying.
 
-For example, suppose a test used more than one python file for its operation.  Then the set of files could be linked using wildcards.  Consider the test file __working.vvt__:
+For example, suppose a test used more than one python file for its operation.  Then the set of files could be linked using wildcards.  Consider the test file `working.vvt`:
 ```python
-#!/usr/bin/env python
 #VVT: link : working_*.py
 import working_stuff1
 working_stuff1.foo()
 ```
-Note the "#VVT: link" directive uses wildcards.  The __working_stuff1.py__ file:
+Note the "link" directive uses wildcards.  The `working_stuff1.py` file:
 ```python
-#!/usr/bin/env python
 import working_stuff2
 def foo():
   working_stuff2.bar()
 ```
-And __working_stuff2.py__:
+And `working_stuff2.py`:
 ```python
-#!/usr/bin/env python
 import sys
 def bar():
-  sys.stdout.write( 'hello from bar()\n' )
-  sys.stdout.flush()
+  print ( 'hello from bar' )
 ```
 When run, you would see both "working_stuff" files linked into the execution directory:
 ```
 s968057% ls
 working.vvt       working_stuff1.py working_stuff2.py
-s968057% vvtest
-Running these tests:
-<snip>
-==================================================
-working              Exit    pass     1s   08/06 10:49:29 TestResults.iDarwin/working
-==================================================
-Summary: 1 pass, 0 timeout, 0 diff, 0 fail, 0 notrun, 0 notdone
 
-Finish date: Sat Aug  6 10:49:30 2016 (elapsed time 1s)
-Test directory: TestResults.iDarwin
+s968057% vvtest
+...
+
 s968057% ls -l TestResults.iDarwin/working/
 total 40
 -rw-r-----  1 rrdrake  rrdrake   441 Aug  6 10:49 execute.log
@@ -122,5 +112,5 @@ lrwxr-x---  1 rrdrake  rrdrake    38 Aug  6 10:49 working.vvt -> /Users/rrdrake/
 lrwxr-x---  1 rrdrake  rrdrake    44 Aug  6 10:49 working_stuff1.py -> /Users/rrdrake/vvtdoc/ex2b/working_stuff1.py
 lrwxr-x---  1 rrdrake  rrdrake    44 Aug  6 10:49 working_stuff2.py -> /Users/rrdrake/vvtdoc/ex2b/working_stuff2.py
 s968057% grep hello TestResults.iDarwin/working/execute.log
-hello from bar()
+hello from bar
 ```

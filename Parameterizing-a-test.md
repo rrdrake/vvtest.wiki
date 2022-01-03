@@ -1,8 +1,5 @@
-# Parameterizing a test
-
 A single test script can be parameterized into many tests using the "parameterize" directive.  For example, this test script
 ```
-#!/usr/bin/env python
 #VVT: parameterize : MODEL = 1 2
 print ( 'hello world' )
 ```
@@ -11,8 +8,8 @@ will produce two test executions, one with MODEL = 1 and another with MODEL = 2.
 s968057% vvtest
 Running these tests:
 ==================================================
-params               NotRun                               TestResults.Darwin/params.MODEL=1
-params               NotRun                               TestResults.Darwin/params.MODEL=2
+params               NotRun   TestResults.Darwin/params.MODEL=1
+params               NotRun   TestResults.Darwin/params.MODEL=2
 ==================================================
 Summary: 0 pass, 0 timeout, 0 diff, 0 fail, 2 notrun, 0 notdone
 
@@ -35,7 +32,6 @@ Test directory: TestResults.Darwin
 ```
 So the same test script is executed for each parameter value but in a separate directory.  To be useful, however, the script needs to get hold of the parameter values during execution.  This is done by importing the test helper script, called "vvtest_util.py", which is written into the execution directory for each test.  Here is the same script with the helper:
 ```
-#!/usr/bin/env python
 #VVT: parameterize : MODEL = 1 2
 import vvtest_util as vvt
 print ( 'running test with MODEL = ' + vvt.MODEL )
@@ -74,7 +70,6 @@ A test script would utilize the parameter name(s) and value(s) to run variations
 
 More than one parameterize directive can be specified.  In this case, a cartesian product is performed.  That is, all parameter values of the first parameter name are matched with all parameter values of the second parameter name.  For example, consider this test script
 ```
-#!/usr/bin/env python
 #VVT: parameterize : MODEL = 1  2
 #VVT: parameterize : YIELD = 1.e5  1.e6  1.e7
 import vvtest_util as vvt
@@ -98,7 +93,6 @@ If a third "parameterize" was specified, then all combinations of MODEL and YIEL
 
 Instead of a cartesian product, you can manually match up parameter names and their values in list form.  For example,
 ```
-#!/usr/bin/env python
 #VVT: parameterize : MODEL,YIELD = 1,1.e5 2,1.e6 3,1.e7
 import vvtest_util as vvt
 print ( 'running test with MODEL = ' + vvt.MODEL + ' YIELD = ' + vvt.YIELD )
