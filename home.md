@@ -68,4 +68,5 @@ The inline documentation is obtained with __vvtest --help__ and can be used as a
 * batch mode
 * tracking and using test run times
 * The __-s__ or __--search__ option
-* [Automating ssh with keytab.py](Automating ssh with keytab.py)
+* [Automating ssh with keytab.py](Automating-ssh-with-keytab.py)
+* The old [inline documentation](Old-inline-documentation)
